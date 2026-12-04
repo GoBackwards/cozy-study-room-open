@@ -18,6 +18,9 @@ export const zh: typeof en = {
   nameQuestion: '怎么称呼你？',
   nameNewRoom: '这是一个新房间。要加入朋友的房间，请打开他们发给你的链接。',
   enterRoom: '进入房间',
+  phoneNoticeShort: '这个房间目前需要键盘。想走动和坐下，请在电脑上打开这个链接。',
+  phoneNotice:
+    '这个房间目前需要键盘，所以在这里还不能走动。名字、状态和邀请链接照常可用，也可以看看房间里的动静。想走动和坐下，请在电脑上打开这个链接。',
   noServer:
     '这个版本没有可用的服务器地址。请设置 VITE_BACKEND_URL（例如 https://your-backend.onrender.com），然后重新构建。',
   brokenLinkBefore: '这个房间链接好像有问题。请让朋友再发一次，或者',
@@ -60,6 +63,8 @@ export const zh: typeof en = {
   help: 'W A S D 移动，E 坐下，F 查看状态，B 敲头，H 打招呼，R 看白板。',
   changeName: '改名',
   creditBy: '美术素材：',
+  feedback: '反馈',
+  feedbackSubject: '关于 Cozy Study Room 的反馈',
   otherLanguage: 'English',
   otherLanguageTag: 'en',
 

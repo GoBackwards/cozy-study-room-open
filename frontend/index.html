@@ -5,12 +5,46 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cozy Study Room</title>
+    <!-- The link preview: what a chat or social app shows when someone pastes
+         the site's link. Those apps read this file as it is and run no
+         script, so these words stand here and not in src/words/, and in
+         English only. No og:url on purpose: an app that reads one sends people
+         to that address, and the link of a room must lead into that room. No
+         og:locale:alternate either: it would promise these tags in Chinese,
+         and there is one file. The sentence says that the room wants a
+         keyboard, for most cards are read on a phone. This copy names no
+         picture, so the card is the small one: the working site's picture
+         shows the bought art and is not in this repository. The README,
+         under "Deploy your own", says how to add your own. -->
+    <meta
+      name="description"
+      content="A cozy pixel room where friends keep each other company while everyone does their own thing. Open the link, pick a character and sit down. No account needed. Best on a computer with a keyboard."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cozy Study Room" />
+    <meta property="og:title" content="Cozy Study Room" />
+    <meta
+      property="og:description"
+      content="A cozy pixel room where friends keep each other company while everyone does their own thing. Open the link, pick a character and sit down. No account needed. Best on a computer with a keyboard."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
     <!-- This file holds the page's elements and none of its words, but for
-         the title above. The words live in src/words/, once for each
-         language: src/ui/PageWords.ts writes the fixed ones into the elements
-         here, and the classes of src/ui/ write their own. -->
+         the title and the link preview above. The words live in src/words/,
+         once for each language: src/ui/PageWords.ts writes the fixed ones
+         into the elements here, and the classes of src/ui/ write their own. -->
+
+    <!-- PHONE NOTICE (src/ui/PhoneNotice.ts): the room needs a keyboard for
+         now. Two bands at the top of the page, only on a device whose main
+         input is a finger (src/style.css); anywhere else they take no room
+         at all. The first shows until the room does, above the name form: a
+         short sentence, which fits above the card and leaves the form as it
+         is. The second shows with the room and says more (src/main.ts
+         changes one for the other). Neither stops anyone from entering. -->
+    <p id="phone-notice-short" class="phone-notice" role="note"></p>
+    <p id="phone-notice-room" class="phone-notice" role="note" hidden></p>
 
     <!-- The room, and who is in it: beside the room in a wide window, under
          it in a narrow one (src/style.css). -->
@@ -78,8 +112,8 @@
     </p>
 
     <!-- The footer shows on every page, from the first moment: under a notice
-         and under the name form with the credit and the switch to the other
-         language, and under the room with the help sentence and "Change name"
+         and under the name form with the credit, the feedback link and the
+         switch to the other language, and under the room with the help sentence and "Change name"
          as well, which src/main.ts shows then. -->
     <footer id="footer" hidden>
       <span id="help" hidden></span>
@@ -90,6 +124,13 @@
            of the name change with the language. No space may stand between
            the two here: the words bring their own. -->
       <a id="credit" href="https://limezu.itch.io/" target="_blank" rel="noopener"><span id="credit-by"></span>LimeZu</a>
+      <!-- src/ui/FeedbackLink.ts makes this a link that opens a mail to
+           whoever runs the site, and shows it. The address is not in this
+           file and not in the source: it comes from the build
+           (VITE_FEEDBACK_EMAIL), and a build without one shows no link. It
+           opens in a new tab, like the credit: where the browser hands a
+           mail to a mail site, that site must not take the room's tab. -->
+      <a id="feedback" target="_blank" rel="noopener" hidden></a>
       <!-- src/ui/LanguageSwitch.ts switches the page's language. The label is
            the other language's own name. It is the footer's last element and
            stands at its right end (src/style.css), where no change of the

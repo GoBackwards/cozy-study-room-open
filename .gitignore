@@ -324,6 +324,12 @@ pyrightconfig.json
 *.db-shm
 *.db-journal
 *.db.damaged-*
+# The server's counts, which lie beside that file (section 7, "The server's
+# counts"), whatever BOARD_DB calls it: the file, the name under which it is
+# written first, and a file that could not be used and was moved aside.
+*.counts.json
+*.counts.json.new
+*.counts.json.unreadable
 
 # Art that was downloaded or bought. Its license does not allow passing the
 # files on, so they must never go into git. In this public copy the

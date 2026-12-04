@@ -3,6 +3,10 @@
 This is the only file that touches the disk. board.py holds the rules and
 calls a store. A store keeps what it is given and checks nothing.
 
+At its end, the small file beside the board's that keeps the server's counts
+(stats.py): CountsFile and open_counts(). It is a file of its own, so that
+nothing about the board's file changes.
+
 Every call is one short step that waits for nobody: the server is one
 process, and it saves a note while it handles the message that brought it
 (main.py), before it tells the room. A write to the file is a plain call
@@ -10,8 +14,11 @@ inside that step: a quarter of a millisecond or less on a quick disk
 (docs/DEVELOPMENT.md, section 8, 2026-12-01).
 """
 
+import json
 import logging
+import os
 import sqlite3
+import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
@@ -390,3 +397,112 @@ def _move_aside(file: Path) -> Path:
         if part.exists():
             part.rename(f"{aside}{ending}")
     return aside
+
+
+# What the file of the counts is called: the name of the board's file, and this.
+COUNTS_ENDING = ".counts.json"
+
+# What a file of the counts that cannot be used is called once it is moved
+# aside: the file's name, and this.
+COUNTS_ASIDE_ENDING = ".unreadable"
+
+# The file of the counts holds 90 days of four numbers, about 8,000 bytes. A
+# file with more bytes than this is not the server's, and is not read.
+MAX_COUNTS_BYTES = 1_000_000
+
+
+class CountsFile:
+    """The server's counts (stats.py) in one small file of JSON. Neither call raises.
+
+    A file of its own beside the board's, and not a table in it: a server
+    from before the counts leaves a file alone that holds a table it does
+    not know, and would keep the notes in memory after a roll back. This
+    way the board's file is the same file for both.
+
+    The whole file is written anew each time, under another name first and
+    then moved over the old one: a server that is killed in the middle
+    leaves the old file whole. The new file is on the disk before it is
+    moved (fsync), so a computer that loses its power leaves one of the two.
+
+    A file that cannot be used is not written over: set_aside() keeps it
+    under another name, one such copy at a time, so that one bad read does
+    not cost 90 days for good.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        # write() is called from a thread beside the event loop, and once
+        # more when the server stops (main.py): one at a time.
+        self._lock = threading.Lock()
+        self._failed = False  # whether the last write failed: the log gets a line for the first, not for each
+
+    def read(self) -> object:
+        """What the file holds, as JSON gave it: stats.py checks it. None when there is nothing to read."""
+        try:
+            if self.path.stat().st_size > MAX_COUNTS_BYTES:
+                self.set_aside("is too big to be the counts")
+                return None
+            saved = json.loads(self.path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            log.info("counts: %s is not there yet, so the counts start at nothing", self.path)
+            return None
+        except (OSError, ValueError, RecursionError) as error:
+            # ValueError: not UTF-8, or not JSON. OSError: the disk would
+            # not give it, this time.
+            self.set_aside(f"cannot be read ({error})")
+            return None
+        log.info("counts: the days so far are read from %s", self.path)
+        return saved
+
+    def set_aside(self, why: str) -> None:
+        """The file is there and cannot be used: the counts start at nothing, and the file is kept under another name.
+
+        why goes into the log after the file's name. One such copy is kept:
+        an older one is written over. Where the file cannot be moved either,
+        the next save writes over it. main.py calls this too, for a file
+        that could be read and holds no day that stats.py can use.
+        """
+        aside = Path(f"{self.path}{COUNTS_ASIDE_ENDING}")
+        try:
+            os.replace(self.path, aside)
+        except OSError:
+            log.warning("counts: %s %s, so the counts start at nothing. The next save writes over it", self.path, why)
+        else:
+            log.warning("counts: %s %s, so the counts start at nothing. It is kept as %s", self.path, why, aside)
+
+    def write(self, counts: dict) -> bool:
+        """Keep the counts. Returns False when the file did not take them: the server goes on counting."""
+        with self._lock:
+            new = Path(f"{self.path}.new")
+            try:
+                with open(new, "w", encoding="utf-8") as file:
+                    file.write(json.dumps(counts))
+                    file.flush()
+                    os.fsync(file.fileno())
+                os.replace(new, self.path)
+            except Exception as error:
+                # OSError from the disk; and whatever json makes of counts
+                # that are none, so that "neither call raises" holds for
+                # every caller.
+                if not self._failed:
+                    log.warning("counts: they could not be saved to %s (%s). The server goes on counting and tries again", self.path, error)
+                self._failed = True
+                return False
+            if self._failed:
+                log.info("counts: they are saved to %s again", self.path)
+            self._failed = False
+            return True
+
+
+def open_counts(store: MemoryStore | SqliteStore, path: str | None) -> CountsFile | None:
+    """The file of the counts for this run, or None: then they live in memory. Never raises.
+
+    There is one only where the board's notes are kept in a file, and it
+    lies beside that file: the notes are in memory where there is no disk
+    that lasts, and the counts would not last there either. path is what
+    BOARD_DB names.
+    """
+    if not isinstance(store, SqliteStore) or not path:
+        log.info("counts: the notes live in memory, so the counts do too, and they start at nothing with every start")
+        return None
+    return CountsFile(Path(f"{Path(path).absolute()}{COUNTS_ENDING}"))

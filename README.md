@@ -16,7 +16,7 @@ A small online room where friends keep each other company while each of them doe
 
 No account and nothing to install. Type a name, pick a character, and you are in a room of your own. A few honest things to know before you click:
 
-- **You need a keyboard.** The room is played with W A S D and a few letter keys, on a desktop or laptop browser. Phones are not supported yet: the page opens, but you cannot walk.
+- **You need a keyboard.** The room is played with W A S D and a few letter keys, on a desktop or laptop browser. Phones are not supported yet: the page opens and a notice at its top says so, but you cannot walk.
 - **A room holds up to 8 people.** The site's plain address starts a new, empty room every time. To be in a room together, one person presses "Copy invite link" and sends that link to the others.
 - **It is one small server.** All rooms live in the memory of a single process, on the smallest paid plan of its host. It is meant for a handful of friends, not for a crowd, and a restart of the server empties the rooms and the whiteboards.
 - **Alone? Open the link twice.** The same room link in a second window, under another name, lets you try a wave and a bonk on yourself.
@@ -125,9 +125,11 @@ Some things to know:
 The live site is two free-standing halves, and both deploy from this repository:
 
 - **Backend on [Render](https://render.com/).** New > Blueprint > your copy of this repository. `render.yaml` holds every setting. It names the Starter plan (about $7 a month), which never sleeps; write `plan: free` there for a server that costs nothing and falls asleep after 15 minutes without visitors. Choose the `region` in that file before you create the service.
-- **Frontend on [Vercel](https://vercel.com/).** Import the repository with `frontend` as the root directory (when Vercel offers to deploy backend and frontend as one project, choose "Import single project" next to `frontend`), set the Node.js version to 22.x in the project's settings, and set the environment variable `VITE_BACKEND_URL` to your Render address (`https://<your-service>.onrender.com`). Vite writes it into the build, so a change needs a redeploy.
+- **Frontend on [Vercel](https://vercel.com/).** Import the repository with `frontend` as the root directory (when Vercel offers to deploy backend and frontend as one project, choose "Import single project" next to `frontend`), set the Node.js version to 22.x in the project's settings, and set the environment variable `VITE_BACKEND_URL` to your Render address (`https://<your-service>.onrender.com`). Vite writes it into the build, so a change needs a redeploy. Set `VITE_FEEDBACK_EMAIL` there as well if you want the link "Feedback" under the room: it opens a mail to that address, and without the variable the page shows no such link. The address can be read in the built page, so take one that may be public.
 
-Then open `https://<your-service>.onrender.com/health`, and your Vercel address should say "Connected" in the room. Section 7 of [the guide](docs/DEVELOPMENT.md), "Deploying", has every step, what to check afterwards, what the server costs, and how to keep the whiteboard's notes on a disk. Any host for static files and any host that runs one long-lived Python process will do as well.
+Then open `https://<your-service>.onrender.com/health`, and your Vercel address should say "Connected" in the room. `https://<your-service>.onrender.com/stats` shows how many rooms were opened and how many people came in, day by day: totals only, with nothing about anyone, and open to whoever knows the address. Section 7 of [the guide](docs/DEVELOPMENT.md), "Deploying", has every step, what to check afterwards, what the server costs, and how to keep the whiteboard's notes on a disk.
+
+A link to your site that is pasted into a chat app shows a card with the name "Cozy Study Room" and one sentence about it, and no picture: the working site's picture shows the bought art, so it is not in this repository. To have one, take a picture of your own room (1200 × 630 pixels), save it as `frontend/public/link-preview.png`, and add the picture's tags to the head of `frontend/index.html`, after `og:locale`: `<meta property="og:image" content="__SITE_URL__/link-preview.png" />`, then `og:image:type` (`image/png`), `og:image:width` (`1200`), `og:image:height` (`630`) and `og:image:alt` with a sentence that says what the picture shows; and change `twitter:card` from `summary` to `summary_large_image`. The build writes your site's address in place of `__SITE_URL__`, so set `VITE_SITE_URL` to your own address (`frontend/.env.example`). Do not skip that: without it the build writes the working site's address there, and your card asks that site for its picture. Section 2 of the guide, "A pasted link shows a card", has the reasons. Any host for static files and any host that runs one long-lived Python process will do as well.
 
 ## Tests and CI
 
@@ -140,7 +142,7 @@ npx tsc --noEmit
 npm run build
 ```
 
-The backend's tests cover the rooms' rules without a network, the WebSocket endpoint, the whiteboard and its store, and a real uvicorn server that is started and killed. The frontend has no unit tests: the compiler and the build are its checks. `.github/workflows/ci.yml` runs all of the above on every push and pull request, with Python 3.12 and Node 22.
+The backend's tests cover the rooms' rules without a network, the WebSocket endpoint, the whiteboard and its store, the server's counts, and a real uvicorn server that is started and killed. The frontend has no unit tests: the compiler and the build are its checks. `.github/workflows/ci.yml` runs all of the above on every push and pull request, with Python 3.12 and Node 22.
 
 ## Project layout
 
@@ -162,6 +164,7 @@ The backend's tests cover the rooms' rules without a network, the WebSocket endp
 ├── backend/
 │   ├── app/                     main.py (the endpoint), protocol.py (message shapes),
 │   │                            rooms.py (the rules), board.py and store.py (the whiteboard),
+│   │                            stats.py (the counts behind /stats),
 │   │                            ws_protocol.py (a shorter wait after a close)
 │   └── tests/
 └── frontend/

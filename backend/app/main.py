@@ -1,27 +1,39 @@
-"""The web server: /health, and the WebSocket endpoint that a room is shared over.
+"""The web server: /health, /stats, and the WebSocket endpoint that a room is shared over.
 
 This is the only file that touches a WebSocket. The message shapes live in
 protocol.py and the rules in rooms.py and board.py; this file accepts
-connections and passes messages along.
+connections and passes messages along. It also tells stats.py who came and
+went, and now and then hands its counts to their file.
 """
 
 import asyncio
+import json
+import logging
 import os
 import time
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Response, WebSocket, WebSocketDisconnect
 
 from app import protocol
 from app.board import ERASED, UNSAVED, Board
 from app.rooms import ACTED, KEPT, SAT, BadInput, RoomFull, Rooms
-from app.store import open_store
+from app.stats import Stats
+from app.store import CountsFile, open_counts, open_store
+
+# uvicorn's own logger: the server shows its lines.
+log = logging.getLogger("uvicorn.error")
 
 # How many messages may wait for one browser. In a full room where everyone
 # walks, a browser is sent about 70 messages a second, so one that is this far
 # behind has stopped reading.
 OUTBOX_SIZE = 256
+
+# Seconds between two looks at the counts (stats.py), where they have a file:
+# what changed since the last look is saved then. A server that is killed
+# loses the counts of this long at most; one that is stopped saves them first.
+SAVE_COUNTS_EVERY = 60.0
 
 
 class BadMessage(Exception):
@@ -127,17 +139,82 @@ async def refuse(websocket: WebSocket, code: str) -> None:
         pass  # The browser is already gone, so there is nobody left to tell.
 
 
-def create_app(clock: Callable[[], float] = time.monotonic, board: Board | None = None) -> FastAPI:
+def create_app(
+    clock: Callable[[], float] = time.monotonic,
+    board: Board | None = None,
+    counts: CountsFile | None = None,
+    time_of_day: Callable[[], float] = time.time,
+    save_counts_every: float = SAVE_COUNTS_EVERY,
+) -> FastAPI:
     # The boards of the rooms. Without one, the notes live in this app's
     # memory: every test gets empty boards, and none of them needs a disk.
     board = board if board is not None else Board()
+    # The server's counts. Without a file they live in this app's memory;
+    # with one they go on from the days that the file holds. A test can say
+    # what day it is.
+    saved = counts.read() if counts is not None else None
+    stats = Stats(now=time_of_day, saved=saved)
+    if saved is not None and stats.days_taken == 0:
+        # The file is JSON and holds no day that can be used: another
+        # version's file after a roll back, for example. It is kept, under
+        # another name, and not written over.
+        counts.set_aside("has another form than this server's counts")
+    saved_version = stats.version  # the stats.version that the file holds
+
+    async def save_counts() -> None:
+        """Save the counts, if they changed since they were last saved.
+
+        The write runs in a thread of its own: no room waits for the disk.
+        What is written was taken in one step before it, so the thread
+        touches nothing that the rooms change.
+        """
+        nonlocal saved_version
+        to_save, version = stats.to_save(), stats.version
+        if version != saved_version and await asyncio.to_thread(counts.write, to_save):
+            saved_version = version
+
+    async def save_counts_now_and_then(stopping: asyncio.Event) -> None:
+        """Save the counts every while, and a last time when the server stops.
+
+        Every save is made here, one after the other, and none is cut off:
+        a write that was cut off would go on in its thread, and could then
+        put its older counts over the last save.
+        """
+        while True:
+            try:
+                await asyncio.wait_for(stopping.wait(), save_counts_every)
+            except asyncio.TimeoutError:
+                pass
+            # Asked before the save and not after it: the server may stop
+            # while a save is in its thread, and that save is not the last.
+            last = stopping.is_set()
+            try:
+                await save_counts()
+            except Exception:
+                # Nothing that is known to end up here: CountsFile.write()
+                # raises nothing. But this task must outlive whatever does.
+                log.exception("counts: saving them failed")
+            if last:
+                return
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
+        stopping = asyncio.Event()
+        saver = None if counts is None else asyncio.create_task(save_counts_now_and_then(stopping))
         yield
-        # The server stops. A store in a file is closed, so that SQLite folds
-        # its log into the file. The notes do not depend on it: a server that
-        # is killed loses none that it had told the room about.
+        # The server stops. The saver ends the write that is under way, if
+        # there is one, and then saves the counts a last time.
+        try:
+            if saver is not None:
+                stopping.set()
+                await saver
+        except Exception:
+            # Nothing that is known to end up here. But the board's file is
+            # closed below whatever the counts do.
+            log.exception("counts: saving them at the end failed")
+        # A store in a file is closed, so that SQLite folds its log into the
+        # file. The notes do not depend on it: a server that is killed loses
+        # none that it had told the room about.
         board.store.close()
 
     application = FastAPI(lifespan=lifespan)
@@ -146,6 +223,19 @@ def create_app(clock: Callable[[], float] = time.monotonic, board: Board | None 
     # A test can also hand in its own clock, to say how long someone has sat.
     rooms = Rooms(clock=clock)
     connections: dict[str, dict[str, Connection]] = {}  # room id -> player id -> Connection
+
+    def count(happened: Callable[..., None], *what: object) -> None:
+        """Tell the counts what happened, and how many people and rooms there are now.
+
+        Never raises: a count is never worth a join. add_player() and
+        remove_player() call this with the room changed already, and an
+        error out of them would leave a player in the room without a
+        connection, for ever.
+        """
+        try:
+            happened(*what, sum(len(room) for room in connections.values()), len(connections))
+        except Exception:
+            log.exception("counts: one could not be counted")
 
     def broadcast(room_id: str, message: dict, skip: str | None = None) -> None:
         """Queue a message for everyone in a room, except the player to skip."""
@@ -184,8 +274,13 @@ def create_app(clock: Callable[[], float] = time.monotonic, board: Board | None 
         notes = board.notes(room_id)
         connection.send(protocol.welcome(me, [rooms.as_message(other) for other in others], notes))
         broadcast(room_id, protocol.player_joined(me))
+        opened = room_id not in connections
         connections.setdefault(room_id, {})[player.id] = connection
         connection.start_writer()
+        if came_back is None:
+            # Someone new, and not a page that took its old place: there
+            # nobody came, and the room was never empty (stats.py).
+            count(stats.entered, room_id, player.token, opened)
         return player.id, connection
 
     def remove_player(room_id: str, player_id: str, connection: Connection) -> None:
@@ -201,6 +296,7 @@ def create_app(clock: Callable[[], float] = time.monotonic, board: Board | None 
         if not connections[room_id]:
             del connections[room_id]
         broadcast(room_id, protocol.player_left(player_id))
+        count(stats.left)
 
     async def handle_messages(
         room_id: str, player_id: str, connection: Connection, websocket: WebSocket
@@ -300,6 +396,21 @@ def create_app(clock: Callable[[], float] = time.monotonic, board: Board | None 
         # when the server stops, and nothing else on the site shows it.
         return {"status": "ok", "service": "cozy-study-room-backend", "board": board.store.kind}
 
+    @application.get("/stats")
+    async def stats_now():
+        # How much the room is used, in totals: today, the days before it,
+        # now, and since this process started (stats.py). Nothing about a
+        # person or a room. "kept" says where the days live: "file", or
+        # "memory", where they start at nothing with every start.
+        # An async def, unlike health(): FastAPI runs a plain def in a
+        # thread, and this reads what the rooms change. Here it is one step
+        # on the event loop, like the handling of a message. The answer is
+        # written as JSON here, and not left to FastAPI: its own way through
+        # 90 days cost ten times as much of the event loop's time, which a
+        # flood of questions takes from the rooms.
+        answer = {**stats.report(), "kept": "memory" if counts is None else "file"}
+        return Response(json.dumps(answer), media_type="application/json")
+
     @application.websocket("/ws/rooms/{room_id}")
     async def room_socket(websocket: WebSocket, room_id: str) -> None:
         player_id = None
@@ -335,5 +446,7 @@ def create_app(clock: Callable[[], float] = time.monotonic, board: Board | None 
 
 # The server's own app. BOARD_DB names the file that keeps the notes; without
 # it, or where the file cannot be used, they live in memory (store.py). The
-# file is opened here, once, before the server listens.
-app = create_app(board=Board(open_store(os.environ.get("BOARD_DB"))))
+# file is opened here, once, before the server listens. Where the notes have
+# a file, the server's counts have one beside it (store.py, open_counts()).
+_store = open_store(os.environ.get("BOARD_DB"))
+app = create_app(board=Board(_store), counts=open_counts(_store, os.environ.get("BOARD_DB")))

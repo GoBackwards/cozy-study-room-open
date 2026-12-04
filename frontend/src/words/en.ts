@@ -15,6 +15,14 @@ export const en = {
   // Under the name field, when the link had no room in it.
   nameNewRoom: 'This starts a new room. To join friends instead, open the link they sent you.',
   enterRoom: 'Enter the room',
+  // PHONE NOTICE (ui/PhoneNotice.ts): on a device without a keyboard. The
+  // short one stands above the name form and must stay two lines on a
+  // phone. The long one stands above the room: what does not work yet, what
+  // does, and what to do. "Here" and not "on your phone": a tablet gets it
+  // too.
+  phoneNoticeShort: 'This room needs a keyboard for now. To walk and sit, open this link on a computer.',
+  phoneNotice:
+    "This room needs a keyboard for now, so you can't walk around here yet. Your name, your status and the invite link still work, and you can watch the room. To walk and sit, open this link on a computer.",
   // VITE_BACKEND_URL is a setting's name and the address is an example: both
   // stay as they are in every language.
   noServer:
@@ -67,13 +75,19 @@ export const en = {
   // --- Under the room ------------------------------------------------------
 
   // It must stay one line in a window 960 pixels wide, beside "Change name",
-  // the credit and the switch: a second line would make the room smaller.
-  // So it is short: "a status", not "someone's status".
-  help: 'W A S D to move, E to sit, F to see a status, B to bonk, H to wave, R to read the board.',
+  // the credit, the feedback link and the switch: a second line would make
+  // the room smaller. So it is short: "F for a status" and "R for the
+  // board", since the feedback link came (2026-12-04); "F to see a status"
+  // and "R to read the board" left 3 pixels to spare at that width.
+  help: 'W A S D to move, E to sit, F for a status, B to bonk, H to wave, R for the board.',
   changeName: 'Change name',
   // In front of the name "LimeZu". The name and its link stay in index.html:
   // the art pack's license asks for both.
   creditBy: 'Art by ',
+  // The link that opens a mail to whoever runs the site, and the mail's
+  // subject. One short word: the line under the room has little room left.
+  feedback: 'Feedback',
+  feedbackSubject: 'Feedback on Cozy Study Room',
   // On the switch at the footer's right end: the other language's own name,
   // in its own letters, so that whoever cannot read this page finds their
   // language. And that language's tag for the button's lang attribute (the

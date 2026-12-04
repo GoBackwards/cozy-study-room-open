@@ -21,6 +21,10 @@ const LINES: [id: string, place: Place, text: (words: Words) => string][] = [
   ['status-input', 'placeholder', (w) => w.statusQuestion],
   ['status-input', 'aria-label', (w) => w.statusQuestion],
   ['dnd-button', 'text', (w) => w.dnd],
+  // PHONE NOTICE (PhoneNotice.ts): short above the name form, long above
+  // the room.
+  ['phone-notice-short', 'text', (w) => w.phoneNoticeShort],
+  ['phone-notice-room', 'text', (w) => w.phoneNotice],
   ['name-question', 'text', (w) => w.nameQuestion],
   ['name-new-room', 'text', (w) => w.nameNewRoom],
   ['name-enter', 'text', (w) => w.enterRoom],

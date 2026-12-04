@@ -22,6 +22,50 @@ body {
   display: none !important;
 }
 
+/* PHONE NOTICE (src/ui/PhoneNotice.ts): the room needs a keyboard for now.
+   The notice shows only where the device's main input is a finger that
+   cannot hover: a phone, or a tablet. A laptop with a touch screen has a
+   mouse or a touchpad as its main input, and a phone that asks for the
+   desktop site still has a finger: the test asks the device, not the
+   window's width and not the browser's name. Anywhere else the two elements
+   are not laid out at all, so the room and the name form keep every pixel.
+   A tablet with a keyboard passes the test too: there the first key of the
+   room takes the notice away (the class on the root element). */
+.phone-notice {
+  display: none;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  html:not(.keyboard-seen) .phone-notice {
+    display: block;
+  }
+
+  /* Where the notice shows, the help sentence does not: it names keys that
+     such a device does not have, and on a phone's width it pressed the line
+     under the room into a tall column and took that height from the room. */
+  html:not(.keyboard-seen) #help {
+    display: none;
+  }
+}
+
+/* A band across the top of the page, darker than a card. The short one
+   stands above the name form and not in it: the form is as tall as a small
+   phone allows already (#name-form below), and a sentence inside it would
+   push the button that enters out of sight. Two lines of it fit into the 60
+   pixels that the card keeps free above itself; a third line lies over the
+   card's empty upper edge, so the band is drawn on top of the card. */
+.phone-notice {
+  flex: none;
+  position: relative;
+  z-index: 6;
+  padding: 6px 16px;
+  background: #2c2c3e;
+  text-align: center;
+}
+
 /* The room and the list of people take all the space above the footer. In a
    narrow window the list is under the room. */
 #room {
@@ -479,6 +523,10 @@ body {
   box-sizing: border-box;
   width: min(524px, 80vw + 48px);
   max-height: calc(100vh - 120px);
+  /* A phone's browser counts the room under its own bars into 100vh while
+     the bars show; dvh is what can be seen. On a computer the two are the
+     same, and a browser that does not know dvh keeps the line above. */
+  max-height: calc(100dvh - 120px);
   overflow-y: auto;
 }
 
@@ -624,6 +672,15 @@ a {
   flex: 1 1 0;
   max-width: 6em;
   margin-right: auto;
+}
+
+/* The Chinese labels of "Change name" and of the feedback link have two
+   characters each, and on a phone's width they stood one above the other. A
+   line never breaks between two such characters here. "Change name" still
+   breaks at its space where a small phone has no room for it in one line. */
+#change-name,
+#feedback {
+  word-break: keep-all;
 }
 
 #language-button {

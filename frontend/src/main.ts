@@ -6,12 +6,14 @@ import { RoomClient } from './net/RoomClient';
 import { RoomScene } from './scenes/RoomScene';
 import { BoardPanel } from './ui/BoardPanel';
 import { DndSwitch } from './ui/DndSwitch';
+import { FeedbackLink } from './ui/FeedbackLink';
 import { leaveEnterToInputMethod } from './ui/inputMethod';
 import { InviteButton } from './ui/InviteButton';
 import { LanguageSwitch } from './ui/LanguageSwitch';
 import { LookPicker } from './ui/LookPicker';
 import { PageWords } from './ui/PageWords';
 import { PeopleList } from './ui/PeopleList';
+import { hidePhoneNoticeAtAKey } from './ui/PhoneNotice';
 import { StatusField } from './ui/StatusField';
 import { isLanguage, languageFor, onLanguageChange, setLanguage, words, type Language } from './words';
 
@@ -50,6 +52,16 @@ function findBackendUrl(): string | null {
   } catch {
     return null;
   }
+}
+
+// Where the feedback link's mail goes. The address is fixed when the page
+// is built (VITE_FEEDBACK_EMAIL) and stands nowhere in the source: whoever
+// hosts the room names their own, or none, and the link then does not show.
+// Only a plain address counts: no space, and none of the characters that
+// would end the address inside a mailto link.
+function findFeedbackAddress(): string | null {
+  const address = (import.meta.env.VITE_FEEDBACK_EMAIL ?? '').trim();
+  return /^[^\s@?&#%<>"']+@[^\s@?&#%<>"']+\.[^\s@?&#%<>"']+$/.test(address) ? address : null;
 }
 
 // The room is named in the link: ?room=<id>. A link without a room starts a
@@ -257,7 +269,8 @@ function startTabAtTheRoom(): void {
   room.blur();
 }
 
-// After a click on the language switch the keyboard goes back where it was:
+// After a click on the language switch, or on the feedback link, the
+// keyboard goes back where it was:
 // to the room, as after the other buttons, or into the name field while the
 // form asks for a name. Into the field only after a click of a mouse: a tap
 // of a finger would open a phone's on-screen keyboard there, over the switch.
@@ -365,6 +378,10 @@ async function start(): Promise<void> {
   // index.html holds no words: they are written in now, before anything
   // shows, and again at every change of the language.
   new PageWords();
+  // PHONE NOTICE: on a phone a band at the top of the page says that the
+  // room needs a keyboard (style.css decides on which device). A key of the room takes the
+  // notice away: that device has a keyboard after all.
+  hidePhoneNoticeAtAKey();
   // The footer shows from here on, also under a notice and under the name
   // form: the credit, and the switch to the other language. A click on the
   // switch changes every word of the page at once, without a reload, and
@@ -375,6 +392,13 @@ async function start(): Promise<void> {
       setLanguage(next);
       storeLanguage(next);
     },
+    backFromLanguageSwitch,
+  );
+  // The feedback link shows from here on as well, on a site that names an
+  // address for it.
+  new FeedbackLink(
+    document.querySelector<HTMLAnchorElement>('#feedback')!,
+    findFeedbackAddress(),
     backFromLanguageSwitch,
   );
   show('#footer');
@@ -425,6 +449,10 @@ async function start(): Promise<void> {
   // your own line: Phaser measures the space that is left for the canvas at
   // that moment, and looks again only twice a second.
   showFooter();
+  // PHONE NOTICE: the longer band takes the short one's place, which stood
+  // above the name form. Only a phone lays either out.
+  document.querySelector<HTMLElement>('#phone-notice-short')!.hidden = true;
+  show('#phone-notice-room');
   const people = new PeopleList(document.querySelector<HTMLElement>('#people-list')!);
   people.show([{ name, you: true, doing: '', status: '', dnd }]);
   show('#people');

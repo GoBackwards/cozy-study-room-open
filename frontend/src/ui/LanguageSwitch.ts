@@ -11,8 +11,8 @@ import { language, onLanguageChange, words, type Language } from '../words';
 
 // True for a click of a real mouse. A tap of a finger and a click of a pen
 // are clicks too, and name their pointer. Where a browser names no pointer,
-// the click counts as a mouse's.
-function byMouse(event: MouseEvent): boolean {
+// the click counts as a mouse's. The feedback link asks the same.
+export function byMouse(event: MouseEvent): boolean {
   const pointer: string | undefined = (event as PointerEvent).pointerType;
   return pointer !== 'touch' && pointer !== 'pen';
 }
