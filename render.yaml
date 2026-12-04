@@ -1,0 +1,49 @@
+# Render Blueprint: the backend as one web service on the Starter plan (0.5c-512mb).
+# In the Render dashboard: New > Blueprint > this repository.
+# docs/DEVELOPMENT.md, section 7 "Deploying", explains the settings and how to check them.
+services:
+  - type: web
+    name: cozy-study-room-backend
+    runtime: python
+    # Starter ($7 a month) never sleeps. On the free plan the server stops
+    # after 15 minutes without traffic, and the next visitor waits for it to
+    # wake, which Render says takes about a minute (32 seconds on 2026-11-14;
+    # docs/DEVELOPMENT.md, section 2, "Always awake").
+    # Change the plan here, not only in Render's dashboard: the Blueprint's
+    # next sync puts back the plan that this file names. "starter" is the old
+    # ID of the plan that Render has called "0.5c-512mb" (0.5 CPU, 512 MB)
+    # since August 2026; Blueprints still accept it. A Blueprint without a
+    # plan gets a paid one, so a free setup must say "plan: free".
+    plan: starter
+    region: oregon # pick the one nearest your friends BEFORE creating the service; it cannot be changed later
+    rootDir: backend # commands run in this folder; the uv.lock in it is what makes Render install uv
+    buildCommand: uv sync --frozen --no-dev
+    # One process on purpose: the rooms live in this process's memory.
+    # --workers 1 is written out because uvicorn otherwise takes its worker count
+    # from WEB_CONCURRENCY, which Render sets to its recommended number of
+    # processes for the plan.
+    # --ws-max-size: a frame of more than 64 KiB closes its connection with
+    # close code 1009 before the app sees it. Every message that a browser
+    # sends is shorter than 600 bytes; uvicorn's own limit is 16 MiB, and
+    # reading one frame of that size holds up every room.
+    # --ws app.ws_protocol:QuickCloseWebSocketProtocol: uvicorn's default
+    # WebSocket layer with a close wait of 1 second instead of 10, so the
+    # server's own closes end sooner (backend/app/ws_protocol.py). A closed tab
+    # is another matter: Render's proxy answers its close frame itself and tells
+    # the server only 10 seconds later, and the page's leave message takes care
+    # of it (docs/DEVELOPMENT.md, section 4).
+    # Render's first deploy of a merge still runs the previous start command, so
+    # delete that file only in a merge after the one that drops this flag
+    # (docs/DEVELOPMENT.md, section 7).
+    # --ws-ping-timeout 29: where the server's pings reach the page, a connection
+    # that was lost without a word is still noticed after 30 to 50 seconds, as
+    # with uvicorn's defaults: up to 20 to the next ping, 29 for its answer, 1 to
+    # close. A page that comes back within that time keeps its seat. Behind
+    # Render's proxy the pings do not reach the page (docs/DEVELOPMENT.md,
+    # section 4, "Who notices a lost browser"). backend/tests/test_ws_layer.py checks that the
+    # wait and this timeout still add up.
+    startCommand: uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --ws-max-size 65536 --ws app.ws_protocol:QuickCloseWebSocketProtocol --ws-ping-timeout 29
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"

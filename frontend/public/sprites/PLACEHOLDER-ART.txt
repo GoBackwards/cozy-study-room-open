@@ -1,0 +1,32 @@
+The pictures in this folder are placeholders
+============================================
+
+characters.png, seated.png, actions.png, animated.png and signs.png here, and
+../tilesets/study_room.png, are stand-in pictures. art/placeholder.py drew
+them, with plain shapes and colours of its own:
+
+    uv run art/placeholder.py
+
+They are free to use, under the same license as the code (MIT, see LICENSE at
+the top of the repository). Nothing in them comes from an art pack.
+
+The game's real look, the one on the live site, comes from the full version of
+the pack "Modern Interiors" by LimeZu:
+
+    https://limezu.itch.io/moderninteriors
+
+That pack is sold, and its license does not allow passing its files on, so
+this repository does not hold them. If you buy the pack and unpack it into
+art/source/moderninteriors-win/, this command replaces the placeholders with
+the real look:
+
+    uv run art/pack.py
+
+docs/DEVELOPMENT.md, section 7, has the details. The notes named
+*-LICENSE.txt beside the pictures describe what art/pack.py writes: they hold
+for the pictures made from the pack, not for the placeholders. Do not commit
+or pass on pictures made from the pack.
+
+The placeholders have the sizes and cells that the game counts on, so
+everything works with them: walking, sitting, the animated objects, a wave, a
+bonk. They only look simpler.

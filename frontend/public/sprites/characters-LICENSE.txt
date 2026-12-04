@@ -1,0 +1,38 @@
+IN THIS REPOSITORY characters.png, seated.png and actions.png are placeholders.
+art/placeholder.py drew them with simple shapes of its own: nothing in them
+comes from an art pack, and the MIT license of this repository covers them
+(see PLACEHOLDER-ART.txt in this folder).
+
+The note below is about the pictures that art/pack.py writes in
+the placeholders' place from the bought pack. It holds from the moment you
+run art/pack.py, and it is why a picture made from the pack must not be
+committed to a public repository or passed on.
+
+------------------------------------------------------------------------
+
+characters.png holds the standing, walking and punching frames of 20
+characters, seated.png holds the same 20 characters sitting, and actions.png
+holds them hitting and hurt, for a bonk. They are the ready-made characters of
+the full version of "Modern Interiors" by LimeZu:
+
+    https://limezu.itch.io/moderninteriors
+
+art/pack.py puts the three files together from the pack. In seated.png it changes
+three things: a sitting picture stands a few pixels beside the middle of its
+place, the pictures for sitting on a sofa stand 1 pixel lower, and the
+pictures of a person seen from the back are the pack's standing ones that
+face away, without their lowest 7 rows of pixels.
+
+This art is NOT open source, and the MIT license of this repository does not
+cover it. What the license of the pack's full version says:
+
+- The asset may be used and edited in any project, commercial or not.
+- It may not be resold or passed on to others. It may not be edited and
+  resold.
+- Credit is required (limezu.itch.io). The link under the room gives it.
+
+So do not copy characters.png, seated.png or actions.png into another project. Get the pack
+from the page above instead.
+
+This note was written for this repository. It is not the LICENSE.txt that
+ships inside the pack.

@@ -1,0 +1,15 @@
+{
+ "control_room_server": {"top": 0, "width": 16, "height": 48, "durations": [500, 500, 500], "hiddenAtRest": false, "startsAnywhere": false},
+ "control_room_facebook_scrolling": {"top": 48, "width": 16, "height": 32, "durations": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100], "hiddenAtRest": true, "startsAnywhere": false},
+ "whiteboard_notes": {"top": 80, "width": 29, "height": 19, "durations": [1000], "hiddenAtRest": true, "startsAnywhere": false},
+ "chimney_white": {"top": 99, "width": 32, "height": 48, "durations": [100, 100, 100], "hiddenAtRest": false, "startsAnywhere": false},
+ "TV_reportage": {"top": 147, "width": 48, "height": 32, "durations": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100], "hiddenAtRest": false, "startsAnywhere": false},
+ "coffee": {"top": 179, "width": 16, "height": 32, "durations": [100, 100, 100, 100, 100, 100], "hiddenAtRest": false, "startsAnywhere": false},
+ "tapis_roulant": {"top": 211, "width": 32, "height": 48, "durations": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100], "hiddenAtRest": false, "startsAnywhere": false},
+ "punching_bag_left": {"top": 259, "width": 32, "height": 32, "durations": [100, 100, 100, 100, 100, 100], "hiddenAtRest": false, "startsAnywhere": false},
+ "punching_bag_left_3": {"top": 291, "width": 32, "height": 32, "durations": [100, 100, 100, 100, 100, 100], "hiddenAtRest": false, "startsAnywhere": false},
+ "fishtank_orange": {"top": 323, "width": 32, "height": 32, "durations": [100, 100, 100, 100, 100, 100, 100, 100], "hiddenAtRest": false, "startsAnywhere": false},
+ "cat": {"top": 355, "width": 48, "height": 16, "durations": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100], "hiddenAtRest": false, "startsAnywhere": false},
+ "open_book_from_left": {"top": 371, "width": 6, "height": 9, "durations": [4000, 160, 160], "hiddenAtRest": true, "startsAnywhere": true},
+ "open_book_from_right": {"top": 380, "width": 6, "height": 9, "durations": [4000, 160, 160], "hiddenAtRest": true, "startsAnywhere": true}
+}

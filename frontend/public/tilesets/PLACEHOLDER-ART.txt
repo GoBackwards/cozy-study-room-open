@@ -1,0 +1,21 @@
+study_room.png in this folder is a placeholder
+==============================================
+
+art/placeholder.py drew it, with plain shapes and colours of its own:
+
+    uv run art/placeholder.py
+
+It is free to use, under the same license as the code (MIT, see LICENSE at
+the top of the repository). Nothing in it comes from an art pack.
+
+The game's real look comes from the full version of the pack "Modern
+Interiors" by LimeZu (https://limezu.itch.io/moderninteriors). That pack is
+sold, and its license does not allow passing its files on, so this repository
+does not hold them. With the bought pack in art/source/moderninteriors-win/,
+this command replaces the placeholder with the real tiles:
+
+    uv run art/pack.py
+
+study_room-LICENSE.txt beside this file describes what art/pack.py writes: it
+holds for the tiles made from the pack, not for the placeholder. More in
+../sprites/PLACEHOLDER-ART.txt and in docs/DEVELOPMENT.md, section 7.

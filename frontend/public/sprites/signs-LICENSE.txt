@@ -1,0 +1,39 @@
+IN THIS REPOSITORY signs.png is a placeholder.
+art/placeholder.py drew it with simple shapes of its own: nothing in it
+comes from an art pack, and the MIT license of this repository covers it
+(see PLACEHOLDER-ART.txt in this folder).
+
+The note below is about the picture that art/pack.py writes in
+the placeholder's place from the bought pack. It holds from the moment you
+run art/pack.py, and it is why a picture made from the pack must not be
+committed to a public repository or passed on.
+
+------------------------------------------------------------------------
+
+signs.png holds the small signs of this room: "hi" in a speech bubble that
+pops up over someone who waves, a small star, three of which circle over the
+head of someone who is bonked, and two moons for "do not disturb": a round one
+that pops up, and a small one beside a name. All of them come from the sheet
+of signs of the full version of "Modern Interiors" by LimeZu:
+
+    https://limezu.itch.io/moderninteriors
+
+art/pack.py cuts them out of the pack's UI_16x16.png. It draws the two
+letters of "hi" onto the pack's empty speech bubble, in the colour of the
+bubble's own edge; the bubble stays the pack's art. The star is the pack's
+round star sign, cut out of its bubble, and the small moon the moon of the
+pack's speech bubble with a moon, cut out of its bubble.
+
+The pack's art is NOT open source, and the MIT license of this repository does
+not cover it. What the license of the pack's full version says:
+
+- The asset may be used and edited in any project, commercial or not.
+- It may not be resold or passed on to others. It may not be edited and
+  resold.
+- Credit is required (limezu.itch.io). The link under the room gives it.
+
+So do not copy signs.png into another project. Get the pack from the page
+above instead.
+
+This note was written for this repository. It is not the LICENSE.txt that
+ships inside the pack.

@@ -1,0 +1,6 @@
+# The text files that art/write_map.py and art/pack.py write keep LF line ends
+# on every computer. Without this, Git on Windows checks them out with CRLF,
+# and a run of art/pack.py that changes nothing then leaves them looking
+# modified.
+*.tmj text eol=lf
+frontend/public/sprites/animated.json text eol=lf

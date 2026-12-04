@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cozy Study Room</title>
+  </head>
+  <body>
+    <!-- This file holds the page's elements and none of its words, but for
+         the title above. The words live in src/words/, once for each
+         language: src/ui/PageWords.ts writes the fixed ones into the elements
+         here, and the classes of src/ui/ write their own. -->
+
+    <!-- The room, and who is in it: beside the room in a wide window, under
+         it in a narrow one (src/style.css). -->
+    <div id="room">
+      <!-- Phaser puts its canvas in here. With tabindex, src/main.ts can put
+           the focus here, so that Tab goes on from the room. -->
+      <main id="game" tabindex="-1"></main>
+      <!-- The whiteboard's panel. It lies over the room, out of the page's
+           flow (src/style.css), and src/ui/BoardPanel.ts builds what it
+           holds. It stands right after the room, so that Tab leads from the
+           room into the open panel. -->
+      <section id="board" role="dialog" tabindex="-1" hidden></section>
+
+      <!-- src/ui/StatusField.ts reads the field, and src/ui/PeopleList.ts writes
+           one line for every person. maxlength is the number of characters
+           that the server keeps of a status text (MAX_STATUS_LENGTH in
+           backend/app/rooms.py). The field counts most emoji as two or more. -->
+      <aside id="people" hidden>
+        <!-- The status field and the two buttons: one row under the room, and
+             the buttons under the field, a row each, in the column beside the
+             room. -->
+        <div id="people-top">
+          <form id="status-form">
+            <input id="status-input" type="text" maxlength="40" autocomplete="off" />
+          </form>
+          <!-- src/ui/InviteButton.ts copies this room's link. -->
+          <button id="invite-button" type="button"></button>
+          <!-- src/ui/DndSwitch.ts switches "do not disturb" on and off. Its label
+               stays; aria-pressed says whether it is on. It keeps its place
+               without showing until a server says welcome, and shows then if
+               that server takes it (src/main.ts). -->
+          <button id="dnd-button" class="waiting" type="button" aria-pressed="false"></button>
+        </div>
+        <ul id="people-list"></ul>
+      </aside>
+    </div>
+
+    <!-- The list above and everything below start hidden. src/main.ts shows
+         what is needed. -->
+
+    <!-- maxlength is MAX_NAME_LENGTH in src/net/protocol.ts. -->
+    <form id="name-form" class="card" hidden>
+      <label id="name-question" for="name-input"></label>
+      <input id="name-input" type="text" maxlength="20" autocomplete="off" autofocus required />
+      <!-- src/ui/LookPicker.ts writes the group's name, and puts a radio
+           button with a small picture into the list for each of the
+           characters (LOOKS in src/net/protocol.ts). -->
+      <fieldset id="look-picker">
+        <legend id="look-legend"></legend>
+        <div id="look-list"></div>
+      </fieldset>
+      <!-- src/main.ts shows this when the link had no room in it. -->
+      <p id="name-new-room" hidden></p>
+      <button id="name-enter" type="submit"></button>
+    </form>
+
+    <p id="notice-no-server" class="card" hidden></p>
+
+    <!-- One sentence with a link in it: the words before the link, the link
+         and the words after it. No space or line break may stand between the
+         three: Chinese has none there. "?" leads to this same page without a
+         query, and so to a new room. -->
+    <p id="notice-broken-link" class="card" hidden>
+      <span id="broken-link-before"></span><a id="broken-link-new" href="?"></a><span id="broken-link-after"></span>
+    </p>
+
+    <!-- The footer shows on every page, from the first moment: under a notice
+         and under the name form with the credit and the switch to the other
+         language, and under the room with the help sentence and "Change name"
+         as well, which src/main.ts shows then. -->
+    <footer id="footer" hidden>
+      <span id="help" hidden></span>
+      <button id="change-name" type="button" hidden></button>
+      <!-- The license of the art pack's full version requires this credit and
+           names this address. The room and the characters come from it, so
+           this link must stay, and so must the name: only the words in front
+           of the name change with the language. No space may stand between
+           the two here: the words bring their own. -->
+      <a id="credit" href="https://limezu.itch.io/" target="_blank" rel="noopener"><span id="credit-by"></span>LimeZu</a>
+      <!-- src/ui/LanguageSwitch.ts switches the page's language. The label is
+           the other language's own name. It is the footer's last element and
+           stands at its right end (src/style.css), where no change of the
+           words can move it. It is no part of the name form: Enter in the
+           name field must not press it. -->
+      <button id="language-button" type="button"></button>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

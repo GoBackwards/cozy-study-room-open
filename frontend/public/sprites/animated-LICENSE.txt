@@ -1,0 +1,48 @@
+IN THIS REPOSITORY animated.png is a placeholder.
+art/placeholder.py drew it with simple shapes of its own: nothing in it
+comes from an art pack, and the MIT license of this repository covers it
+(see PLACEHOLDER-ART.txt in this folder).
+
+The note below is about the picture that art/pack.py writes in
+the placeholder's place from the bought pack. It holds from the moment you
+run art/pack.py, and it is why a picture made from the pack must not be
+committed to a public repository or passed on.
+
+------------------------------------------------------------------------
+
+animated.png holds the frames of the animated objects that this room uses: a
+server with lights, a stove with a fire, a television, a cup that steams, a
+fish tank, a cat, a monitor that shows a page, a treadmill whose belt runs,
+two punching bags that swing, an open book, and a whiteboard with notes on it.
+animated.json says where each object's frames lie in animated.png, and how
+long each frame shows. All but the open book come from the full version of
+"Modern Interiors" by LimeZu:
+
+    https://limezu.itch.io/moderninteriors
+
+art/pack.py puts both files together. For each of the pack's animated objects
+it takes the frames from the object's sprite sheet, and the times from its
+GIF. The whiteboard with notes is not one of those: it is one still picture,
+cut from the pack's hospital sheet, where it lies beside the blank whiteboard
+that hangs on the room's wall. The game lays it over the blank one while the
+board holds a note. art/pack.py changes one thing: the shadows that the pack
+paints under an object in a flat colour become see-through, and under the
+monitor they are left out, because the dark monitor under it has them already.
+
+The open book on the study tables is not from the pack. It was drawn for this
+room, in art/pack.py, in the pack's colours, and the repository's own license
+covers it.
+
+The pack's art is NOT open source, and the MIT license of this repository does
+not cover it. What the license of the pack's full version says:
+
+- The asset may be used and edited in any project, commercial or not.
+- It may not be resold or passed on to others. It may not be edited and
+  resold.
+- Credit is required (limezu.itch.io). The link under the room gives it.
+
+So do not copy animated.png into another project. Get the pack from the page
+above instead.
+
+This note was written for this repository. It is not the LICENSE.txt that
+ships inside the pack.

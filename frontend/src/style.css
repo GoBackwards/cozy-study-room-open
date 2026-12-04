@@ -1,0 +1,633 @@
+/* A dark page as tall as the window: the room and the list of people on top,
+   one line of help below.
+   The background is the colour around the room (OUTSIDE_COLOUR in
+   RoomScene.ts), so the room does not sit in a box. */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: #3a3a50;
+  color: #f0eef5;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+/* Browsers hide [hidden] elements with a plain "display: none", which any
+   rule below that sets display would beat. This keeps hidden really hidden. */
+[hidden] {
+  display: none !important;
+}
+
+/* The room and the list of people take all the space above the footer. In a
+   narrow window the list is under the room. */
+#room {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Phaser fits the canvas into this box. min-width and min-height let the box
+   be smaller than the canvas it holds. Otherwise a big canvas would keep it
+   big, and Phaser would never shrink the canvas. */
+#game {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* It can have the focus (index.html), but Tab never stops here. */
+  outline: none;
+}
+
+/* Who is in the room: a line for every person. Under the room the lines
+   stand side by side, as many as fit, and the list never takes more than a
+   third of the height. The line heights are whole pixels, so that this box
+   is a whole number of pixels tall: docs/DEVELOPMENT.md says how tall a
+   window must be to show the room at its full size. */
+#people {
+  flex: none;
+  box-sizing: border-box;
+  max-height: 33%;
+  overflow-y: auto;
+  padding: 6px 16px 0;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+#people-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A name without a space that is wider than the list is broken into two
+   rows, not pushed out of the list. */
+#people-list li {
+  overflow-wrap: anywhere;
+}
+
+/* Above the list: the field for your own status text, the invite button and
+   the button "Do not disturb", which shows once a server that takes it says
+   welcome. Under the room they stand side by side, so that they take no more
+   height than the field alone; only a window much narrower than the room
+   wraps them. In the column beside the room each button goes on a row of its
+   own under the field (see the wide window below). */
+#people-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+#status-form {
+  flex: 0 1 224px;
+  margin: 0;
+}
+
+/* The field and the buttons have the same font, padding and border, and so
+   the same height. */
+#status-input,
+#invite-button,
+#dnd-button {
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border: 1px solid #6b6b8a;
+  border-radius: 4px;
+  background: #2c2c3e;
+  color: inherit;
+  font-size: 14px;
+}
+
+#status-input {
+  width: 100%;
+}
+
+#invite-button,
+#dnd-button {
+  flex: none;
+  cursor: pointer;
+}
+
+/* "Do not disturb" while it is on: filled with the colour of the moon beside
+   the name, and of the hints, so that it looks pressed. The label stays the
+   same (src/ui/DndSwitch.ts). */
+#dnd-button[aria-pressed='true'] {
+  border-color: #ffcf5a;
+  background: #ffcf5a;
+  color: #2c2c3e;
+}
+
+/* Until the first welcome the button keeps its place without showing, so
+   that the field, the other button and the list do not move when it comes
+   (src/ui/DndSwitch.ts, offer). */
+#dnd-button.waiting {
+  visibility: hidden;
+}
+
+#status-input::placeholder {
+  color: #a9a8bd;
+}
+
+.person-name {
+  font-weight: 600;
+}
+
+.person-you {
+  opacity: 0.6;
+}
+
+/* The activity of the person's seat, and the person's status text: each on
+   a line of its own under the name. */
+.person-doing,
+.person-status {
+  display: block;
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.person-doing {
+  opacity: 0.8;
+}
+
+/* "Do not disturb": the small moon of the room on the name's own line. It
+   is the fourth cell of signs.png (64 x 16), where the moon is 9 x 9 pixels,
+   3 from the cell's left edge and at its bottom, drawn twice as big. It is
+   as high as the line (18px) and stands at the line's top: the line stays as
+   high as without it, and nothing hangs below the line, where it would make
+   the list under the room scroll. */
+.person-dnd {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: 0 0 0 4px;
+  vertical-align: top;
+  background: url('/sprites/signs.png') -102px -14px / 128px 32px no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Words that only a screen reader reads. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Under the room a status text is not wider than the list is beside it. */
+.person-status {
+  max-width: 208px;
+  font-style: italic;
+}
+
+/* A window wide enough for the room at its full width (960) with the list
+   beside it. The two stand in the middle together. The box of the list is
+   as tall as the room, so the status field at its top is level with the
+   room's upper edge. */
+@media (min-width: 1200px) {
+  #room {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  #game {
+    flex: 0 1 960px;
+  }
+
+  #people {
+    align-self: center;
+    width: 224px;
+    height: min(640px, 100%);
+    max-height: none;
+    padding: 8px 0 8px 16px;
+  }
+
+  #people-list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  #invite-button,
+  #dnd-button {
+    flex: 1 1 100%;
+  }
+}
+
+/* The whiteboard's panel: a card that lies over the right part of the room,
+   away from the board on the wall (src/ui/BoardPanel.ts). It is out of the
+   page's flow, so nothing stands under or beside the room for it and the
+   canvas keeps its size. BoardPanel.ts sets where it lies, how wide it is
+   and how tall it may get, from the canvas's own place on the page: it is
+   never taller than the room, and its notes scroll inside it. Only in a room
+   too small for the field and one note does the whole card scroll. */
+#board {
+  position: fixed;
+  z-index: 5;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  overflow-y: auto;
+  border: 2px solid #2c2c3e;
+  border-radius: 8px;
+  background: #4d4d68;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  font-size: 14px;
+  line-height: 20px;
+  /* It can have the focus (index.html), but shows no ring for it. */
+  outline: none;
+}
+
+/* The title, and beside it how many notes hang on the board. The close
+   button is the card's last element and stands in its top corner. */
+#board-top {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  padding-right: 30px;
+}
+
+#board-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+#board-count {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+#board-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #6b6b8a;
+  border-radius: 4px;
+  background: #2c2c3e;
+  color: inherit;
+  font-size: 18px;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+/* The field for a new note, with its label above and its button beside it,
+   in the look of the status field and its buttons. */
+#board-form {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 2px 8px;
+  margin: 0;
+}
+
+#board-label {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+
+#board-input,
+#board-pin {
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border: 1px solid #6b6b8a;
+  border-radius: 4px;
+  background: #2c2c3e;
+  color: inherit;
+  font: inherit;
+}
+
+#board-input {
+  width: 100%;
+  resize: none;
+}
+
+#board-pin {
+  cursor: pointer;
+}
+
+/* A button that is switched off: without a connection, and while a note is
+   on its way (aria-disabled, see switchOff in BoardPanel.ts). */
+#board-pin[aria-disabled='true'],
+.board-note-erase[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* What just happened, in the yellow of the hints. It keeps its line while it
+   says nothing, so that the notes do not jump when it speaks. */
+#board-news {
+  flex: none;
+  min-height: 20px;
+  margin: 0;
+  font-size: 13px;
+  color: #ffcf5a;
+}
+
+/* The notes, newest first; this is the part that scrolls. */
+#board-notes {
+  flex: 1 1 auto;
+  min-height: 84px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8f8fa8 transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A note: a small paper in the colours of F's status bubble, with a pin
+   whose colour BoardPanel.ts picks from the note's id. A word too long for
+   the paper is broken, not pushed out of it. And what a note paints ends at
+   its own edge: marks that stack high above one letter must not lie over
+   the notes around it. The pin lies inside the edge. */
+.board-note {
+  flex: none;
+  position: relative;
+  padding: 7px 10px 6px 24px;
+  border: 1px solid #2c2c3e;
+  border-radius: 3px;
+  background: #fdf6e3;
+  color: #2c2c3e;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
+.board-note::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 8px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #2c2c3e;
+  border-radius: 50%;
+  background: var(--pin, #50a7e8);
+}
+
+.board-note-text {
+  margin: 0;
+}
+
+/* Under the text: who wrote it and when, and at the right the button that
+   erases it. The button grows to the left when it asks again, and stays on
+   the first line of name and time when a long name beside it then needs a
+   second line, so that it stays under the pointer. Its word stands on that
+   line's own baseline. */
+.board-note-by {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: #565972;
+}
+
+.board-note-name {
+  font-weight: 600;
+}
+
+.board-note-erase {
+  flex: none;
+  padding: 0 8px;
+  border: 1px solid #565972;
+  border-radius: 3px;
+  background: transparent;
+  color: #2c2c3e;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+/* After its first press the button asks for a second one, in the yellow of
+   "Do not disturb" while it is on. */
+.board-note-erase.asks {
+  border-color: #2c2c3e;
+  background: #ffcf5a;
+}
+
+/* The page's own first note: on the white of the board on the wall, and
+   signed in italics, where a friend's note has a name and a time. */
+#board-first-note {
+  background: #ebe4f2;
+}
+
+#board-first-by {
+  font-style: italic;
+}
+
+/* Who can read the board: one small line at the card's foot. */
+#board-readers {
+  flex: none;
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  opacity: 0.8;
+}
+
+/* The name form and the notices: a small card in the middle of the page. */
+.card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(320px, 80vw);
+  margin: 0;
+  padding: 24px;
+  border-radius: 8px;
+  background: #4d4d68;
+}
+
+/* The name form is wider than the notices, so that the characters stand in
+   two rows of ten. Its padding counts into its size, and so max-height is
+   the height of the whole card: fixed in the middle, a card taller than the
+   window would be cut off at the top and at the bottom. It scrolls instead,
+   and keeps 60 pixels free above and below, where the footer stands. */
+#name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(524px, 80vw + 48px);
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+/* The characters to choose from (src/ui/LookPicker.ts): a group without the
+   frame that a browser draws around one. */
+#look-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#look-legend {
+  margin: 0 0 4px;
+  padding: 0;
+}
+
+#look-list {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  justify-items: center;
+  gap: 4px;
+}
+
+/* A window too narrow for ten in a row: four rows of five. */
+@media (max-width: 600px) {
+  #look-list {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* One character: its picture, and on the picture its radio button, which
+   fills the box and is not seen. */
+.look-option {
+  position: relative;
+}
+
+.look-radio {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The picture: 16 x 26 pixels of the characters' sheet on a canvas, shown
+   twice as big, as the room draws a character. */
+.look-picture {
+  display: block;
+  width: 32px;
+  height: 52px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+/* The marked character: a border in the colour of the hints and of "Do not
+   disturb" while it is on. */
+.look-radio:checked + .look-picture {
+  border-color: #ffcf5a;
+  background: #2c2c3e;
+}
+
+/* A picture under the mouse lights up a little: nothing else says that the
+   figures can be chosen. Much weaker than the mark, and the marked one only
+   gets a lighter ground. Only where the device can hover: after a finger's
+   tap the light would stay on the picture that was tapped last. */
+@media (hover: hover) {
+  .look-radio:hover + .look-picture {
+    background: #5d5d7c;
+  }
+
+  .look-radio:checked:hover + .look-picture {
+    background: #3a3a50;
+  }
+}
+
+/* The radio buttons are not seen, so the picture also shows where the
+   keyboard is. */
+.look-radio:focus-visible + .look-picture {
+  outline: 2px solid #f0eef5;
+  outline-offset: 1px;
+}
+
+/* A contrast theme of the system (forced colours) paints every border in
+   the text's colour, also a transparent one, and takes the mark's own
+   colours away: all the pictures would get the same frame. So there the
+   frame of a picture has the colour of the ground behind it, and only the
+   marked one's shows, in the theme's colour for what is selected. */
+@media (forced-colors: active) {
+  .look-picture {
+    border-color: Canvas;
+  }
+
+  .look-radio:checked + .look-picture {
+    border-color: Highlight;
+  }
+}
+
+#name-new-room {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+input,
+button {
+  padding: 6px 10px;
+  font: inherit;
+}
+
+a {
+  color: #ffcf5a;
+}
+
+#footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+/* The switch to the other language stands at the footer's right end, and is
+   as wide with one label as with the other ("中文", "English"). So no change
+   of the words can move it, and a second click at the same point switches
+   back. Among the other parts, in the middle, it would jump aside at its own
+   click, and the second click would press "Change name", which loads the
+   page again. An empty box at the left end balances the switch, so that the
+   rest stays in the middle of the page: it takes the room that is left, up
+   to the width of the switch, and so it is the first to give way in a narrow
+   window. */
+#footer::before {
+  content: '';
+  flex: 1 1 0;
+  max-width: 6em;
+  margin-right: auto;
+}
+
+#language-button {
+  flex: none;
+  min-width: 6em;
+  margin-left: auto;
+}
